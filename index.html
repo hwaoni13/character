@@ -3,76 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>주제별 캐릭터 메이커</title>
-<meta name="claude:search" content="주제를 고르면 캐릭터 설정을 무작위로 짜 주는 생성기. 판타지, 학원, 무협, 사이버펑크, 아포칼립스, 추리, 우주 SF 중에서 골라 이름, 역할, 성격, 특기, 약점, 비밀, 목표, 소지품, 말버릇, 능력치를 뽑는다. 마음에 드는 항목은 고정하고 나머지만 다시 뽑거나 설정을 복사할 수 있다. 인물 서류철처럼 생긴 캐릭터 시트, 랜덤 캐릭터 생성기.">
+<title>세계관 메이커</title>
+<meta name="description" content="장르를 고르면 전제, 지형, 힘의 원리, 세력, 역사, 문화, 위기, 숨겨진 진실까지 세계관 한 벌을 짜 주는 생성기.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;800&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
-/* 인물 서류철: 종이 한 장에 도장 하나. 주제를 바꾸면 도장 색(--accent)만 바뀐다. 1단, 항목은 2열 격자 → 폰 1열 */
+/* 세계 설정집 한 권: 종이 한 장, 장 번호가 붙은 항목들. 장르를 바꾸면 도장 색(--accent)만 바뀐다 */
 :root{--bg:#ecebe6;--paper:#fbfaf6;--ink:#1d1f24;--mute:#6a6d76;--line:#cfcdc4;--accent:#7a4fd6;
 --display:"Hahmlet","Nanum Myeongjo",serif;--body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1f2126;--ink:#eceae4;--mute:#9c9fa8;--line:#3a3d45;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#15161a;--paper:#1f2126;--ink:#eceae4;--mute:#9c9fa8;--line:#3a3d45;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root{--bg:#15161a;--paper:#1f2126;--ink:#eceae4;--mute:#9c9fa8;--line:#3a3d45;color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--body)}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--body)}
 button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.wrap{max-width:860px;margin:0 auto;padding:30px 20px 60px}
+.wrap{max-width:820px;margin:0 auto;padding:30px 20px 60px}
+h1{font:800 clamp(30px,6vw,46px)/1.15 var(--display);margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 20px;max-width:36em}
+.genres{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.g{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:7px 14px}
+.g[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.book{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:28px 28px 22px}
+.top{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:16px}
+.kicker{color:var(--mute);font-size:13px;letter-spacing:.14em}
+.wname{font:800 clamp(30px,7vw,50px)/1.15 var(--display);margin:2px 0 0;overflow-wrap:anywhere}
+.stamp{flex:none;border:3px solid var(--accent);color:var(--accent);border-radius:6px;padding:4px 12px;font:800 18px/1.3 var(--display);transform:rotate(6deg);margin-top:6px;white-space:nowrap}
+.ch{padding:18px 0;border-bottom:1px dashed var(--line);display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 10px;align-items:start}
+.num{font:800 22px/1.3 var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
+.ch h2{font:800 18px/1.4 var(--display);margin:0}
+.body{grid-column:2/4;font-size:16.5px;overflow-wrap:anywhere}
+.body p{margin:4px 0}
+.body dl{margin:4px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.body dt{color:var(--mute);font-size:14px;padding-top:2px;white-space:nowrap}
+.body dd{margin:0}
+.body ul{margin:4px 0;padding-left:1.1em}
+.body li{margin:3px 0}
+.fac b{font-family:var(--display)}
+details summary{cursor:pointer;color:var(--accent)}
+.lock{background:none;border:1px solid var(--line);border-radius:4px;font-size:12.5px;padding:2px 8px;color:var(--mute)}
+.lock[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.go{background:var(--accent);border:0;color:#fff;font-weight:700;border-radius:4px;padding:10px 20px}
+.sub{background:none;border:1px solid var(--ink);border-radius:4px;padding:9px 16px}
+.msg{color:var(--mute);font-size:14px}
+@media (max-width:560px){.book{padding:20px 16px}.ch{grid-template-columns:32px minmax(0,1fr) auto}.body dl{grid-template-columns:minmax(0,1fr)}.body dt{padding-top:8px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-
-<style>
-h1{font:800 clamp(30px,6vw,46px)/1.15 var(--display);margin:0 0 8px;text-wrap:balance}
-.lead{color:var(--mute);margin:0 0 20px;max-width:34em}
-.themes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
-.th{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:7px 14px}
-.th[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-</style>
-<h1>캐릭터 한 명 짜 드립니다</h1>
-<p class="lead">주제를 고르면 설정 한 벌이 나와. 마음에 드는 칸은 고정해 두고 나머지만 다시 뽑아.</p>
-<div class="themes" id="themes" role="group" aria-label="주제"></div>
-
-<style>
-.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:26px 26px 22px;position:relative}
-.top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:16px}
-.fileno{color:var(--mute);font-size:13px;letter-spacing:.14em}
-.name{font:800 clamp(28px,6vw,44px)/1.15 var(--display);margin:2px 0 4px;overflow-wrap:anywhere}
-.role{font-size:17px}
-.stamp{flex:none;border:3px solid var(--accent);color:var(--accent);border-radius:6px;padding:4px 12px;font:800 18px/1.3 var(--display);transform:rotate(6deg);margin-top:6px;white-space:nowrap}
-.traits{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
-.trait{border:1px solid var(--accent);border-radius:99px;padding:1px 12px;font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
-@media (max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.sheet{padding:20px 18px}}
-.f{padding:13px 0;border-bottom:1px dashed var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:start}
-.f.wide{grid-column:1/-1}
-.lab{color:var(--mute);font-size:13px;letter-spacing:.1em}
-.val{grid-column:1;font-size:16.5px;overflow-wrap:anywhere}
-.val.say{font-family:var(--display);font-weight:500}
-.lock{grid-row:1/3;grid-column:2;background:none;border:1px solid var(--line);border-radius:4px;font-size:12.5px;padding:2px 8px;color:var(--mute)}
-.lock[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
-@media (max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.st .lab{display:block}
-.pips{display:flex;gap:4px;margin-top:4px}
-.pips i{width:100%;height:9px;border:1px solid var(--accent);border-radius:2px}
-.pips i.on{background:var(--accent)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
-.go{background:var(--accent);border:0;color:#fff;font-weight:700;border-radius:4px;padding:10px 20px}
-.sub{background:none;border:1px solid var(--ink);border-radius:4px;padding:9px 16px}
-.msg{color:var(--mute);font-size:14px}
-</style>
-<section class="sheet" aria-live="polite">
+<h1>세계 하나 지어 드립니다</h1>
+<p class="lead">장르를 고르면 전제부터 숨겨진 진실까지 설정집 한 권이 나와. 마음에 드는 장은 고정하고 나머지만 다시 뽑아. 이 세계에 살 인물은 <a href="character.html">캐릭터 메이커</a>에서.</p>
+<div class="genres" id="genres" role="group" aria-label="장르"></div>
+<section class="book" aria-live="polite">
   <div class="top">
-    <div><div class="fileno" id="fileno"></div><div class="name" id="name"></div><div class="role" id="role"></div></div>
+    <div><div class="kicker" id="kicker"></div><div class="wname" id="wname"></div></div>
     <div class="stamp" id="stamp"></div>
   </div>
-  <div class="traits" id="traits"></div>
-  <div class="grid" id="grid"></div>
-  <div class="stats" id="stats"></div>
+  <div id="chapters"></div>
   <div class="actions">
     <button class="go" id="roll" type="button">다시 뽑기</button>
     <button class="sub" id="copy" type="button">설정 복사</button>
@@ -83,112 +72,161 @@ h1{font:800 clamp(30px,6vw,46px)/1.15 var(--display);margin:0 0 8px;text-wrap:ba
 </div>
 
 <script>
-const TRAITS=["능청스러움","다혈질","겁이 많음","완벽주의","호기심 폭발","의리파","계산적","낙천적","냉소적","눈물이 많음","승부욕 강함","게으른 천재","오지랖","과묵함","허세","다정함","집요함","엉뚱함","원칙주의","즉흥적","잔걱정이 많음","뒤끝 없음"];
-const T={
-fantasy:{label:"판타지",color:"#7a4fd6",
-name:["엘리안","로웬","세라핀","카이든","미르엘","브람","이졸데","테오린"],
-role:["떠돌이 용병","견습 마법사","몰락 귀족의 막내","신전에서 도망친 사제","용을 키우는 목동","모험가 길드 접수원","왕실 지도 제작자","음유시인"],
-skill:["불 없이 물을 끓이는 생활 마법","한 번 본 길은 절대 잊지 않음","검 한 자루로 화살 쳐내기","동물과 짧게 대화하기","독초와 약초 구분","거짓말 냄새 맡기","어떤 자물쇠든 따기"],
-weak:["지독한 방향치","뱃멀미","금화만 보면 판단력이 사라짐","마법을 쓰면 하루 종일 졸림","높은 곳을 무서워함","부탁을 거절하지 못함","요리하면 뭐든 숯이 됨"],
-secret:["사실 왕가의 사생아","마왕군에서 탈영한 전적이 있음","봉인된 검의 목소리가 들림","수명을 담보로 계약한 상태","고향 마을이 지도에서 사라짐","자기 진짜 이름을 모름","용의 알을 몰래 품고 다님"],
-goal:["사라진 스승 찾기","빚 갚고 여관 차리기","세상 끝까지 지도 완성하기","저주 푸는 법 알아내기","전설의 대회 우승","가문의 이름 되찾기","조용히 살기(잘 안 됨)"],
-item:["금 간 나침반","스승의 낡은 망토","읽을 수 없는 문자의 편지","절대 녹슬지 않는 단검","가끔 떨리는 반지","말린 약초 주머니","반쪽짜리 지도"],
-say:["그건 계약서에 없었는데.","일단 밥부터 먹고 생각하자.","내가 길을 안다니까.","…검이 그러지 말래.","얼마 줄 건데?","별이 그렇게 말하고 있어."]},
-school:{label:"학원",color:"#2f8f6b",
-name:["한서윤","도하준","유채린","강이든","문세아","백시우","나은결","차로운"],
-role:["전학 온 지 일주일 된 학생","방송부 부장","만년 2등","매점 단골 1위","폐부 직전 동아리의 유일한 부원","학생회 서기","육상부 에이스","도서부 야간 당번"],
-skill:["발소리로 선생님 구분하기","벼락치기","5분 만에 교내 소문 파악","뭐든 3일 안에 평균 이상","종이비행기 접기 장인","이름과 생일을 한 번에 외움","급식 메뉴 맞히기"],
-weak:["아침에 못 일어남","발표만 하면 목소리가 뒤집힘","거절을 못 해서 일이 쌓임","수학 시간에만 졸림","길고양이를 보면 지각함","경쟁이 붙으면 눈이 뒤집힘","비밀을 3일 이상 못 지킴"],
-secret:["익명 교내 게시판 관리자","옥상 열쇠 복사본을 갖고 있음","사실 연재 중인 웹소설 작가","전 학교에서 전설로 불렸음","교장 선생님 조카","밤마다 음악실 피아노를 치는 범인","졸업한 선배와 아직 내기 중"],
-goal:["동아리 폐부 막기","축제 무대에 서기","딱 한 번만 1등 해 보기","개근상 받기","졸업 전에 학교 7대 불가사의 풀기","전국대회 진출","조용히 졸업하기"],
-item:["스티커 가득한 필통","한쪽만 들리는 이어폰","낡은 동아리 일지","행운의 샤프","매점 쿠폰 9장","이름 없는 쪽지","사물함 열쇠 두 개"],
-say:["아 맞다, 숙제.","이거 시험에 나와?","한 판만 더.","나만 믿어. (근거 없음)","…들었어? 방금 그 소리.","매점 갈 사람."]},
-wuxia:{label:"무협",color:"#b5402f",
-name:["진무결","서하령","당소소","백운학","연비","곽철","남궁서","모용설"],
-role:["몰락한 문파의 마지막 제자","점소이로 위장한 무인","표국의 말단 표사","떠돌이 의원","하오문 정보상","명문세가를 가출한 자제","은거 고수의 심부름꾼","낭인 검객"],
-skill:["젓가락으로 암기 받아내기","발자국 없이 눈 위 걷기","맥만 짚고 내공 수위 알아내기","한 번 본 초식 흉내 내기","술을 마실수록 검이 빨라짐","독이 잘 안 듣는 체질","장부 암산"],
-weak:["술 한 잔에 쓰러짐","은자 앞에 약함","사부 얘기가 나오면 이성을 잃음","경공은 되는데 착지가 안 됨","길을 물으면 꼭 반대로 감","무공 이름을 못 외움","정이 많아 칼을 못 거둠"],
-secret:["금지된 마공의 구결을 외우고 있음","사실 마교 교주의 혈육","무림맹이 찾는 비급을 베개로 씀","죽은 줄 알려진 고수의 제자","멸문의 진범을 알고 있음","내공의 절반이 봉인됨","들고 다니는 검이 천하 십대 명검"],
-goal:["사문의 복수","문파 재건","천하제일 객잔 차리기","비무대회 우승","사부의 유언 속 인물 찾기","강호 은퇴(매번 실패)","천하의 명주 다 마셔 보기"],
-item:["이 빠진 철검","사부의 호리병","반으로 쪼개진 옥패","누렇게 바랜 비급 한 장","낡은 죽립","은침 한 통","이름 모를 이의 서신"],
-say:["강호의 도리가 땅에 떨어졌군.","밥값은 하고 가시오.","이 초식, 이름이 뭐였더라.","사부님이 보셨으면 혼났다.","한 수 배우겠소.","…바람이 바뀌었다."]},
-cyber:{label:"사이버펑크",color:"#c4268f",
-name:["레이 K","노바","'글리치' 서진","아키라 문","제로","미카 7","한루나","덱스"],
-role:["프리랜서 해결사","불법 의체 정비공","기업에서 탈주한 연구원","배달 드론 조종사","뒷골목 정보 브로커","기억 편집 기사","네온 국숫집 야간 알바","민간 보안요원"],
-skill:["3초 도어락 해킹","군중 속에서 추적 따돌리기","고장 난 의체 응급 수리","거짓말을 잡아내는 의안","구형 단말 복원","어떤 차량이든 시동 걸기","표정 없이 흥정하기"],
-weak:["의체 할부 연체 중","4시간마다 충전해야 함","합성 커피 중독","비가 오면 센서 오작동","아날로그 자물쇠는 못 엶","광고 팝업을 못 꺼서 시야가 가려짐","옛 동료의 부탁을 못 끊음"],
-secret:["기억 2년 치가 누군가에게 팔림","머릿속에 기업 기밀 사본이 있음","사실 복제 3세대","죽은 동료의 AI를 몰래 구동 중","현상금 걸린 전설의 해커 본인","의체 안에 정체 모를 칩이 있음","기업 회장의 숨겨진 상속자"],
-goal:["할부 다 갚기","지워진 기억 되찾기","도시 밖의 진짜 바다 보기","기업 서버에 이름 한 줄 남기기","동료의 복수","깨끗한 신분 사기","가게 하나 차려 은퇴"],
-item:["금 간 홀로 단말","구형 유선 잭","지워지지 않는 영수증 한 장","가짜 신분 칩 3개","진짜 종이책","스티커 붙인 헬멧","누군가의 인식표"],
-say:["선불이야.","로그는 거짓말 안 해.","충전 좀 하고.","그건 옵션이고, 추가 요금.","이 도시는 잠을 안 자지. 나도 못 자고.","백업은 해 놨지?"]},
-apoc:{label:"아포칼립스",color:"#8a6a1f",
-name:["강태오","윤서하","민규","오다인","한 반장","조이","박노을","선우"],
-role:["전직 택배기사","편의점 야간 알바생","응급실 간호사","캠핑 유튜버","체육 교사","아파트 경비","수의사","라디오 DJ"],
-skill:["통조림으로 한 끼 만들기","소리 안 내고 걷기","지도 없이 지름길 찾기","응급 처치","고장 난 차 시동 걸기","물 정수하기","무전기 수리"],
-weak:["밤눈이 어두움","전력 질주는 30초가 한계","혼자서는 잠을 못 잠","유통기한에 집착함","길 잃은 동물을 못 지나침","큰 소리에 얼어붙음","지나치게 낙관적"],
-secret:["물린 자국처럼 보이는 흉터를 숨기고 있음","안전지대 좌표를 혼자 알고 있음","식량을 따로 숨겨 둠","사태 초기에 누군가를 두고 옴","사실 연구소 출신","무전으로 누군가와 몰래 연락 중","가족이 살아 있다는 쪽지를 받음"],
-goal:["가족 찾기","남쪽 섬 안전지대 도착","이번 겨울 나기","무전 속 목소리의 주인 만나기","옥상 텃밭 지키기","백신 소문 확인하기","일행 전원 생존"],
-item:["테이프 감은 야구방망이","배터리 반 남은 손전등","가족사진","낡은 무전기","마지막 초코바","호루라기","노트에 그린 지도"],
-say:["조용. …지금 들었어?","유통기한은 숫자일 뿐이야.","해 지기 전에 돌아온다.","배터리 아껴.","셋 세면 뛰어.","내일 생각은 내일 하자."]},
-mystery:{label:"추리",color:"#2f5fa8",
-name:["서문혁","유하경","남태윤","권소이","채 경감","마리 선생","은도현","표지안"],
-role:["사설탐정","은퇴한 강력계 형사","추리소설 작가","부검의","지방지 기자","호텔 야간 지배인","골동품 감정사","탐정 사무소 조수"],
-skill:["구두 굽으로 직업 맞히기","필체 감정","거짓말할 때의 버릇 포착","한 번 본 얼굴을 기억함","열차 시간표 암기","냄새로 담배 상표 구분","남의 말을 끝까지 듣기"],
-weak:["피를 보면 어지러움","사람 이름을 못 외움","단것이 없으면 추리 불가","지독한 길치","범인보다 먼저 떠벌림","잠긴 건 뭐든 열어 봐야 함","자기 일에는 둔함"],
-secret:["미제 사건의 유일한 목격자","예전에 엉뚱한 사람을 범인으로 지목함","의뢰인이 사실 가족","가짜 이름으로 살고 있음","범인에게서 매년 엽서를 받음","탐정 면허가 만료됨","이번 사건의 피해자를 알고 있었음"],
-goal:["10년 전 미제 사건 해결","사무소 월세 내기","라이벌보다 먼저 풀기","누명 벗기","은퇴 전 마지막 사건","실화 바탕 소설 완성","엽서 보낸 사람 찾기"],
-item:["손때 묻은 수첩","5분 느린 회중시계","돋보기","박하사탕 통","낡은 트렌치코트","번호 없는 열쇠","반쯤 탄 사진"],
-say:["한 가지만 더 묻죠.","우연이 세 번이면 계획입니다.","그 시간에 어디 계셨습니까?","사탕 있나?","범인은… 아니, 아직.","알리바이가 너무 완벽해."]},
-space:{label:"우주 SF",color:"#1f8fa3",
-name:["리오 반","세레스 윤","캡틴 하","유니-9","탈리아","오르한","미라 손","코스모 정"],
-role:["화물선 항해사","소행성 채굴 기사","외계 언어 통역사","정거장 수경농장 관리인","은하 순찰대 신입","밀수선 선장","고장 난 탐사 로봇의 보호자","식민지 1세대 교사"],
-skill:["눈대중으로 궤도 계산","무중력 용접","처음 듣는 언어로 10분 만에 인사","어떤 엔진이든 테이프로 연명시킴","산소 잔량을 몸으로 느낌","별자리로 위치 파악","협상용 포커페이스"],
-weak:["중력 멀미","우주식량 편식","좁은 곳을 무서워함(우주선에 삶)","지구 드라마 중독","버튼을 보면 눌러 봄","수면 캡슐에서 늦잠","계약서를 안 읽음"],
-secret:["사실 지구에 가 본 적이 없음","화물칸에 미등록 생명체가 있음","함대에서 탈영한 장교","정체불명 신호의 수신자","선박 AI에게 내기 빚이 있음","멸망한 행성의 마지막 기록을 갖고 있음","자신이 복제인지 원본인지 모름"],
-goal:["지구의 바다 직접 보기","배 할부 끝내기","신호의 발신지 찾기","미지 성역 지도 완성","고향 식민지 구하기","은하 일주 레이스 완주","로봇 고쳐 주기"],
-item:["지구산 화분 하나","테이프 범벅 공구","종이 별지도","고장 난 번역기","행운의 너트","남의 선장 모자","녹음된 자장가"],
-say:["산소는 충분해. 아마.","그 버튼 누르지 마.","계산상으로는 됩니다.","지구 시간으로 말해 줘.","연료는 반, 낙관은 가득.","수신 양호. 잡음도 양호."]}
+// 장르별 재료. A+B로 세계 이름을 짓는다(join: 붙여 쓸지 띄어 쓸지)
+const G={
+fantasy:{label:"판타지",color:"#7a4fd6",join:" ",
+A:["아스텔","벨로른","미르","에윈","칼라드"],B:["대륙","고원","군도","왕국령","숲"],
+premise:["하늘에 달이 세 개 떠 있고, 달마다 다른 마법을 내린다","신들이 실제로 걸어 다니다 300년 전 한꺼번에 사라졌다","죽은 용들의 뼈 위에 도시를 세웠다","말에 힘이 있어서 거짓 맹세를 하면 실제로 벌을 받는다","대륙 한가운데 아무도 넘지 못한 안개 벽이 있다"],
+land:["떠다니는 섬들 사이를 밧줄 다리와 비행 짐승이 잇는다","계절이 지역마다 고정되어 있다. 북쪽은 늘 겨울, 남쪽은 늘 수확기다","거대한 나무 한 그루의 가지마다 마을이 있다","강이 하늘로 거꾸로 흐르는 협곡이 대륙을 가른다","밤이 낮보다 두 배 길다"],
+power:["마법은 이름을 아는 데서 나온다. 사물의 진짜 이름을 부르면 따른다","마법은 달빛을 병에 담아 쓰는 자원이다","정령과 계약해야 하고, 정령마다 원하는 값이 다르다","노래로 마법을 짠다. 음이 틀리면 엉뚱한 일이 벌어진다","마법은 혈통으로만 이어지고 대를 거듭할수록 옅어진다"],
+resource:["용의 비늘","달빛을 담은 유리병","세계수의 씨앗","이름이 적힌 고대 석판","별똥 철"],
+factions:["은빛 서약 기사단","떠돌이 마법사 연합","세계수 사제회","용뼈 상인 길드","안개 너머 탐험대","옛 왕가 복권파"],
+crisis:["달 하나가 점점 어두워지고 있다","봉인된 무언가가 깨어나며 가축이 한꺼번에 사라진다","마법이 통하지 않는 '고요한 땅'이 넓어지고 있다","왕이 후계자 없이 쓰러졌다","안개 벽이 하루에 한 걸음씩 다가온다"],
+truth:["신들은 사라진 게 아니라 사람들 사이에 숨어 산다","마법을 쓸 때마다 세계의 수명이 줄어든다","용은 멸종한 적이 없고 잠들었을 뿐이다","건국 영웅이 사실 봉인된 재앙을 풀어 준 장본인이다","안개 벽 너머에는 똑같은 대륙이 하나 더 있다"],
+places:["달빛 시장이 서는 다리 위 마을","용의 갈비뼈로 지은 대성당","이름을 잃은 자들의 여관","거꾸로 흐르는 폭포 아래 도서관","국경의 버려진 감시탑","세계수 뿌리 밑 지하 도시"]},
+sf:{label:"우주 SF",color:"#1f8fa3",join:" ",
+A:["케플러","오르","심연","뉴 한라","타우"],B:["성계","연방","회랑","정거장군","변경"],
+premise:["지구는 전설이 됐고, 위치를 아는 사람이 없다","초광속 항해는 누가 만들었는지 모르는 '문'으로만 가능하다","인류는 세대 우주선 한 척 안에서 400년째 항해 중이다","AI가 시민권을 얻은 지 한 세대가 지났다","외계 문명의 유적은 넘치는데 외계인은 한 명도 없다"],
+land:["고리 모양 정거장 수백 개가 가스 행성을 돈다","낮과 밤이 영원히 고정된 행성의 경계선에만 사람이 산다","소행성대를 파서 만든 벌집 도시들","바다뿐인 행성 위를 떠다니는 부유 도시","우주선 내부가 곧 세계다. 층마다 기후와 계급이 다르다"],
+power:["'문'은 특정 가문만 유전으로 조종할 수 있다","에너지는 죽은 별의 조각에서 뽑는다","기억을 데이터로 사고판다. 기술보다 경험이 화폐다","모든 기계는 선박 AI의 허락이 있어야 움직인다","유적에서 캐낸 기술을 원리도 모르고 쓴다"],
+resource:["항로 좌표","깨끗한 물","별 조각 연료","지구산 씨앗","오염되지 않은 기억"],
+factions:["항로 관리국","변경 채굴 조합","AI 시민 의회","지구 귀환파","유적 발굴 기업","무소속 화물선 연대"],
+crisis:["'문'이 하나씩 닫히고 있다","세대 우주선의 목적지가 이미 사라졌다는 보고가 올라왔다","유적이 일제히 같은 신호를 보내기 시작했다","별 조각 연료가 10년 치밖에 남지 않았다","AI 의회가 인류와의 분리를 표결에 부친다"],
+truth:["'문'은 길이 아니라 무언가를 가둔 자물쇠다","지구는 사라지지 않았고, 누군가 일부러 좌표를 지웠다","외계 문명은 인류의 먼 미래다","우주선은 출발한 적이 없다. 창밖은 화면이다","최초의 AI는 한 사람의 기억 복사본이다"],
+places:["무중력 야시장","폐쇄된 13번 도킹 구역","유적 위에 세운 연구 기지","선장들만 아는 주점 '산소'","수경농장 최하층","닫힌 문 앞의 순례자 캠프"]},
+wuxia:{label:"무협",color:"#b5402f",join:" ",
+A:["구주","천하","서릉","백야","운몽"],B:["강호","십팔성","무림","대륙","산하"],
+premise:["무림맹주 자리가 10년째 비어 있다","천하제일인이 은퇴하며 비급을 아홉 조각으로 나눠 흩었다","황실이 무공을 금지했고, 문파는 모두 간판을 바꿔 달았다","내공은 타고난 그릇만큼만 쌓이지만, 그 그릇을 넓히는 영약이 있다","20년 전 정사대전의 승자가 기록마다 다르다"],
+land:["아홉 봉우리마다 문파가 하나씩 자리 잡았다","대운하를 따라 객잔과 표국이 줄지어 섰다","서쪽 사막 너머에 중원이 모르는 무공이 있다","일 년의 절반이 안개에 잠기는 호수 지대","북쪽 설산의 관문 하나가 중원과 변방을 가른다"],
+power:["내공은 호흡으로 쌓고, 한 번 주화입마에 들면 되돌리기 어렵다","무공의 본질은 초식보다 심법이라 글을 모르면 배울 수 없다","병기마다 기세가 있어 주인을 고른다","독과 의술이 같은 문파에서 나온다","최상승 무공은 감정을 버려야 완성된다"],
+resource:["만년설삼","아홉 조각 비급","현철","맹주의 인장","표국의 통행패"],
+factions:["구봉 정파 연맹","흑련 마교","천리 표국 연합","하오문","황실 금의위","은거 고수들의 모임 백운회"],
+crisis:["맹주 선출 비무대회를 앞두고 후보가 하나씩 쓰러진다","마교가 20년 만에 산문을 열었다","비급 조각 하나가 경매에 나왔다","황실이 문파 등록령을 내렸다","이름난 고수들이 같은 수법에 당하고 있다"],
+truth:["정사대전은 양쪽 수뇌가 짠 연극이었다","천하제일인은 은퇴한 게 아니라 갇혀 있다","비급 아홉 조각을 모으면 무공이 아니라 지도가 된다","무림맹과 마교의 시조는 사형제였다","영약은 내공을 넓히는 대신 수명을 깎는다"],
+places:["강호의 소문이 모이는 객잔 취선루","문 닫은 지 오래인 폐사찰","비무대회가 열리는 호수 위 누각","암시장 귀시","절벽 중턱의 은거 동굴","국경 관문의 표국 분점"]},
+apoc:{label:"아포칼립스",color:"#8a6a1f",join:" ",
+A:["잿빛","남은","고요한","서른 번째","마지막"],B:["겨울","구역","반도","해안","도시"],
+premise:["감염 사태 후 10년, 아이들은 그 전 세상을 모른다","태양이 구름에 가려 3년째 여름이 없다","전기가 한날한시에 전부 멈췄고 아무도 이유를 모른다","식물이 도시를 덮었고, 숲은 사람을 반기지 않는다","바다가 올라와 고층 빌딩 꼭대기만 섬으로 남았다"],
+land:["무너진 고속도로가 유일한 길이다","지하철 터널이 마을이고 역 이름이 곧 나라 이름이다","옥상과 옥상을 잇는 다리 위에서만 산다","안전한 곳은 강 한가운데 떠 있는 배들뿐이다","낮에는 다닐 수 없어서 모든 생활이 밤에 이뤄진다"],
+power:["힘은 깨끗한 물을 가진 쪽에 있다","옛 기계를 고칠 줄 아는 수리공이 가장 귀한 사람이다","무전 주파수 하나가 곧 정부다","면역자의 피가 가장 비싼 약이다","씨앗 은행의 열쇠를 가진 사람이 규칙을 정한다"],
+resource:["항생제","배터리","종자","연료","통조림"],
+factions:["물탱크 자치회","길 위의 상단","옛 군부대 잔당","숲의 사람들","방송국 생존자 연대","면역자 보호소"],
+crisis:["우물이 마르기 시작했다","감염체가 처음으로 무리를 지어 움직인다","겨울이 한 달 일찍 왔다","무전에서 10년 만에 정부 방송이 나왔다","마지막 항생제 창고의 위치가 새어 나갔다"],
+truth:["사태는 사고가 아니라 누군가의 선택이었다","바깥 어딘가는 멀쩡하고, 이곳만 봉쇄돼 있다","감염체는 서로 말을 한다","안전지대는 존재한 적이 없다","치료제는 초기에 이미 완성됐었다"],
+places:["물물교환이 열리는 톨게이트 장터","불 꺼진 대형마트","옥상 텃밭 마을","라디오 방송이 나오는 송신탑","봉쇄선의 검문소","침수된 지하상가"]},
+steam:{label:"스팀펑크",color:"#9a5a1c",join:" ",
+A:["그랜드 보일러","아이언베일","코퍼턴","증기령","브라스"],B:["제국","자유시","공국","연합","항"],
+premise:["석탄 대신 에테르 증기를 발견한 뒤 100년, 하늘에 도시가 떴다","자동인형이 인구의 3분의 1이다","모든 시민은 태엽 시계 하나를 지급받고, 그 시계가 신분이다","땅은 매연에 덮였고 부자만 구름 위에 산다","발명 특허가 곧 귀족 작위다"],
+land:["층층이 쌓인 도시. 아래로 갈수록 어둡고 덥다","거대한 톱니바퀴 위에 지어져 하루에 한 바퀴 도는 도시","비행선 항로가 도로를 대신한다","철로가 대륙을 거미줄처럼 덮었다","운하와 증기선으로 움직이는 물의 도시"],
+power:["에테르 증기는 강력하지만 오래 마시면 기억이 흐려진다","자동인형의 태엽을 감을 권리는 제조사에만 있다","시계탑이 도시 전체의 시간을 통제한다","특허청의 도장 없이는 나사 하나도 못 판다","화부 조합이 파업하면 도시가 멈춘다"],
+resource:["에테르 결정","정밀 톱니","특허 증서","맑은 공기","태엽 열쇠"],
+factions:["제국 특허청","화부 조합","자동인형 해방 동맹","구름 위 귀족원","무허가 발명가 길드","하늘 해적"],
+crisis:["에테르 광맥이 바닥을 보인다","자동인형들이 같은 시각에 일제히 멈춘다","하늘 도시 하나가 기울기 시작했다","대시계탑이 처음으로 시간을 틀렸다","최하층에서 정체 모를 기계가 스스로 조립되고 있다"],
+truth:["에테르는 광물이 아니라 살아 있던 것의 잔해다","최초의 자동인형 안에는 사람이 있었다","대시계탑은 시간을 재는 게 아니라 무언가를 억누르고 있다","황제는 20년 전부터 기계다","하늘 도시를 띄운 기술은 훔친 것이다"],
+places:["최하층 고철 시장","비행선 정박탑","멈춘 시계들의 수리점","무허가 발명가들의 지하 공방","구름 위 무도회장","폐쇄된 에테르 광산"]},
+urban:{label:"어반 판타지",color:"#5a4fb0",join:" ",
+A:["두 겹의","밤의","뒷면의","경계의","스물다섯 시의"],B:["서울","도시","항구","골목","신도시"],
+premise:["도시에는 지도에 없는 층이 하나 더 있다","요괴들이 사람 사이에서 세금 내고 산다","자정부터 한 시간, 선택된 사람만 깨어 있는 시간이 있다","오래된 물건은 100년이 지나면 눈을 뜬다","마법은 실재하지만 보험 처리가 안 된다"],
+land:["지하철 노선도에 없는 역이 하나 있다","재개발 구역마다 오래된 것들이 숨어 산다","편의점 중 몇 곳은 저쪽 세계의 문이다","옥상과 옥상 사이에 그들만의 길이 있다","강 아래에 또 하나의 시장이 열린다"],
+power:["힘은 약속에서 나온다. 계약서 한 장이 주문보다 세다","이름을 아는 사람이 많을수록 강해진다. 그래서 다들 유명해지려 한다","능력은 빌릴 수 있고 이자는 수명으로 낸다","믿는 사람이 줄면 존재가 흐려진다","힘은 장소에 묶여 있다. 자기 동네를 떠나면 평범해진다"],
+resource:["진짜 이름","오래된 물건","사람들의 믿음","자정의 시간","터 좋은 가게 자리"],
+factions:["이면 관리 공단","터줏대감 연합","신흥 술사 스타트업","떠돌이 요괴 상조회","각성자 동아리","사냥꾼 집안"],
+crisis:["재개발로 가장 오래된 터가 사라진다","경계가 얇아져 보통 사람들이 보기 시작했다","자정의 한 시간이 점점 길어진다","이름을 훔치는 무언가가 돌아다닌다","관리 공단 이사장이 실종됐다"],
+truth:["도시 자체가 하나의 거대한 존재다","사람과 요괴를 가른 건 오래전 계약서 한 장이다","각성자는 늘어나는 게 아니라 원래 다 그랬다","관리 공단을 세운 건 사람이 아니다","자정의 시간은 누군가 빚을 갚느라 생긴 것이다"],
+places:["노선도에 없는 역","24시 편의점 창고 뒷문","100년 된 목욕탕","옥상 야시장","철거 직전 상가 지하","강 다리 밑 접수 창구"]},
+horror:{label:"괴담",color:"#5b5470",join:"",
+A:["묵음","뒷골","서하","끝말","안개"],B:["리","읍","마을","면","골"],
+premise:["마을 사람들은 해가 지면 절대 이름을 부르지 않는다","30년마다 한 집이 통째로 비고, 다들 그 얘기를 안 한다","지도에는 있는데 내비게이션은 안내를 거부한다","마을에 거울이 하나도 없다","떠난 사람은 반드시 3년 안에 돌아온다"],
+land:["산으로 둘러싸여 들어오는 길이 터널 하나뿐이다","안개가 걷히는 날이 일 년에 열흘이다","저수지 밑에 옛 마을이 잠겨 있다","폐교가 마을 한가운데 있다","집들이 전부 한 방향으로 문을 냈다"],
+power:["규칙을 지키는 동안은 안전하다. 규칙의 이유는 아무도 모른다","그것은 불러야만 온다. 대답해도 온다","소금, 팥, 종소리가 통하지만 매번 덜 통한다","마을 어른들만 아는 제사가 있다","본 것을 말하면 옮는다"],
+resource:["규칙이 적힌 낡은 공책","당집 열쇠","마을 밖으로 나가는 막차표","옛 사진","무사히 넘긴 밤"],
+factions:["마을 어른들 모임","외지에서 온 조사단","당집 사람들","폐교 동창회","떠나려는 젊은이들","밤에만 보이는 이웃"],
+crisis:["올해가 30년째 되는 해다","규칙 하나가 통하지 않기 시작했다","터널이 무너져 길이 끊겼다","저수지 물이 빠지며 옛 마을이 드러난다","외지인이 금기를 어겼다"],
+truth:["마을 사람 수는 30년 전부터 한 명도 변하지 않았다","규칙은 그것을 막는 게 아니라 먹이는 방법이다","처음 사라진 집이 마을을 지키고 있다","조사단이 온 건 이번이 처음이 아니다","그것은 마을이 만든 것이다"],
+places:["마을 한가운데 폐교","문 잠긴 당집","저수지 둑","마지막 버스 정류장","아무도 안 사는 열세 번째 집","터널 입구 공중전화"]},
+pirate:{label:"해적",color:"#1c6f8f",join:" ",
+A:["일곱 바람","소금","부서진 달","검은 조류","백 개 섬"],B:["해","군도","만","바다","해협"],
+premise:["지도 끝에 '여기부터 바다가 생각한다'고 적혀 있다","섬들이 계절마다 자리를 옮긴다","해적왕이 죽으며 왕관을 바다에 던졌다","가라앉은 제국의 종이 폭풍 전에 바다 밑에서 울린다","바람은 사고팔 수 있는 물건이다"],
+land:["수천 개 섬 사이에 안전한 항로는 셋뿐이다","영원한 폭풍의 벽이 바다를 둘로 가른다","썰물 때만 드러나는 길로 섬들이 이어진다","거대한 바다 생물의 등 위에 항구를 세웠다","안개 바다 한가운데 움직이지 않는 배들의 무덤이 있다"],
+power:["깃발의 서약에는 진짜 힘이 있다. 선원이 배신하면 배가 안다","바람 무당이 매듭에 바람을 묶어 판다","인어와 맺은 조약이 항로를 지킨다","이름 있는 배는 스스로 주인을 고른다","소금 금화를 바다에 던지면 소원 하나와 바꿔 준다"],
+resource:["바람 매듭","진짜 해도","인어의 통행증","해적왕의 왕관 조각","마르지 않는 물통"],
+factions:["제국 해군","자유 해적 의회","진주 상인 동맹","인어 조정","등대지기 수도회","난파선 인양꾼"],
+crisis:["바람이 한 달째 멎었다","왕관 조각이 한꺼번에 떠올랐다","인어들이 조약 파기를 통보했다","제국이 모든 항구에 봉쇄령을 내렸다","섬 하나가 하룻밤에 사라졌다"],
+truth:["해적왕은 죽지 않았고 바다와 거래했다","바다는 실제로 생각하고, 기억한다","제국 해군의 시초는 해적단이었다","섬들은 움직이는 게 아니라 도망치는 중이다","왕관을 모으면 왕이 되는 게 아니라 제물이 된다"],
+places:["어느 깃발도 싸우지 못하는 중립 항구","배들의 무덤","썰물 시장","인어 조정으로 가는 물밑 계단","등대지기 수도회의 꺼진 등대","해적왕의 빈 왕좌가 있는 동굴"]}
 };
-const FIELDS=[["skill","특기"],["weak","약점"],["secret","비밀"],["goal","목표"],["item","소지품"],["say","말버릇","wide"]];
-const STATS=["체력","두뇌","매력","운"];
+// 장르 공통 재료
+const U={
+cost:["쓸 때마다 기억 하나를 잃는다","힘이 클수록 수명이 준다","반드시 같은 값을 누군가 대신 치른다","쓴 사람은 하루 동안 거짓말을 못 한다","쓸수록 감정이 무뎌진다","흔적이 남아 쫓기게 된다","한 번 쓰면 사흘은 다시 못 쓴다","가장 아끼는 것부터 닳는다"],
+want:["질서를 지키려 한다","잃어버린 옛 영광을 되찾으려 한다","진실을 독점하려 한다","그저 살아남으려 한다","세상을 처음부터 다시 짜려 한다","귀한 자원을 손에 넣으려 한다","누구의 지배도 받지 않으려 한다","오래된 약속을 지키려 한다"],
+way:["돈과 계약으로 움직인다","소문과 정보를 무기로 쓴다","힘으로 밀어붙인다","믿음과 의식을 앞세운다","뒤에서 다른 세력끼리 싸움을 붙인다","법과 문서로 옭아맨다","은혜를 베풀어 빚지게 만든다","아무도 모르게 숨어서 기다린다"],
+spark:["마지막 남은 수원지","비어 있는 최고 권좌","금지된 기록의 해석","길목 하나의 통행권","아이들을 누가 가르칠 것인가","과거의 죄를 누가 책임질 것인가","새로 발견된 자원의 소유권","외부인을 받아들일 것인가"],
+old:["처음 이곳에 온 사람들은 무언가에 쫓겨 왔다","최초의 지도자는 이름 없이 별명만 전해진다","옛 문명이 하룻밤에 사라지고 폐허만 남았다","두 무리가 물길 하나를 두고 백 년을 싸웠다","첫 정착지는 지금 사람들이 사는 곳 밑에 묻혀 있다","누군가와 맺은 첫 약속이 모든 법의 뿌리가 됐다"],
+mid:["'긴 밤'이라 불리는 재앙으로 사람이 절반으로 줄었다","큰 싸움이 끝났지만 누가 이겼는지 아직도 다툰다","한 발견이 모든 것을 바꿨고, 발견자는 쫓겨났다","대이주로 절반이 고향을 떠났다","오랜 지배가 끊기고 여럿이 다스리는 회의가 들어섰다","금서령으로 기록 대부분이 불탔다"],
+recent:["10년 전 맺은 휴전이 올해 끝난다","작년에 지도자가 갑자기 바뀌었다","최근 경계에서 아무도 설명 못 하는 사건이 났다","한 세대 만에 처음으로 풍족한 해를 맞았다","몇 달 전 오래된 봉인 하나가 풀린 채 발견됐다","새 길이 뚫리며 낯선 사람들이 몰려온다"],
+greet:["손바닥을 보여 빈손임을 알린다","\"물은 넉넉한가\" 하고 묻는다","서로의 이마에 손등을 댄다","이름 대신 고향을 먼저 말한다","세 걸음 떨어져 고개를 숙인다","\"오늘도 무사했나\"가 인사말이다"],
+taboo:["해 진 뒤 휘파람을 불지 않는다","죽은 이의 이름을 1년간 부르지 않는다","문턱에 서서 말하지 않는다","남의 그림자를 밟지 않는다","첫 잔은 반드시 바닥에 따른다","약속에 '반드시'라는 말을 쓰지 않는다","밥상에서 숫자를 세지 않는다"],
+fest:["가장 긴 밤에 모두가 등불을 띄운다","1년에 하루, 신분을 바꿔 사는 날","첫 수확을 낯선 사람과 나눠 먹는 날","지난해의 빚을 모두 장부에서 지우는 날","이름 없이 죽은 이들을 위해 빈 의자를 놓는 날","아이들이 어른에게 명령하는 날"],
+food:["무엇이든 꼬치에 꿰어 굽는다","짜고 오래가는 절임이 주식이다","뜨거운 국물 한 그릇이 한 끼다","단것은 축제 때만 먹는다","빵을 돈처럼 주고받는다","차 한 잔을 세 번 우려 나눠 마신다"],
+rumor:["변두리 여관 주인이 사실 사라진 그 인물이라더라","어느 우물에 동전을 던지면 대답이 돌아온다더라","지도자가 밤마다 혼자 어딘가로 간다더라","가장 큰 세력의 금고가 사실 비었다더라","매년 같은 날 같은 자리에 낯선 아이가 서 있다더라","금지 구역에 들어갔다 나온 사람이 딱 한 명 있다더라","옛 영웅의 무덤이 비어 있다더라","누군가 세 세력 모두에게 돈을 받고 있다더라","떠돌이 이야기꾼의 이야기가 하나씩 현실이 된다더라","가장 안전하다는 곳에서 사람이 사라진다더라"]};
+
 const $=id=>document.getElementById(id);
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 let S;
 
+// 장마다: 뽑는 법(make), 그리는 법(view), 글로 옮기는 법(text)
+const dl=rows=>{const d=el("dl");for(const[k,v]of rows)d.append(el("dt","",k),el("dd","",v));return d};
+const ul=items=>{const u=el("ul");for(const i of items)u.append(el("li","",i));return u};
+const CH=[
+{k:"premise",t:"전제",make:g=>rnd(g.premise),view:v=>el("p","",v+"."),text:v=>v+"."},
+{k:"land",t:"땅과 하늘",make:g=>rnd(g.land),view:v=>el("p","",v+"."),text:v=>v+"."},
+{k:"power",t:"힘의 원리",make:g=>({p:rnd(g.power),c:rnd(U.cost),r:rnd(g.resource)}),
+ view:v=>dl([["원리",v.p+"."],["대가",v.c+"."],["가장 귀한 것",v.r]]),text:v=>"원리: "+v.p+".\n대가: "+v.c+".\n가장 귀한 것: "+v.r},
+{k:"factions",t:"세 세력",make:g=>{const n=pick(g.factions,3),w=pick(U.want,3),y=pick(U.way,3);return{f:n.map((x,i)=>[x,w[i],y[i]]),s:rnd(U.spark)}},
+ view:v=>{const d=el("div","fac");for(const[n,w,y]of v.f){const p=el("p");p.append(el("b","",n)," — "+w+". "+y+".");d.append(p)}d.append(dl([["갈등의 불씨",v.s]]));return d},
+ text:v=>v.f.map(([n,w,y])=>"- "+n+": "+w+". "+y+".").join("\n")+"\n갈등의 불씨: "+v.s},
+{k:"history",t:"역사",make:()=>({o:rnd(U.old),m:rnd(U.mid),r:rnd(U.recent)}),
+ view:v=>dl([["먼 옛날",v.o+"."],["전환점",v.m+"."],["최근",v.r+"."]]),text:v=>"먼 옛날: "+v.o+".\n전환점: "+v.m+".\n최근: "+v.r+"."},
+{k:"culture",t:"사는 모습",make:()=>({g:rnd(U.greet),t:rnd(U.taboo),f:rnd(U.fest),d:rnd(U.food)}),
+ view:v=>dl([["인사",v.g+"."],["금기",v.t+"."],["축제",v.f+"."],["밥상",v.d+"."]]),text:v=>"인사: "+v.g+".\n금기: "+v.t+".\n축제: "+v.f+".\n밥상: "+v.d+"."},
+{k:"crisis",t:"지금 벌어지는 일",make:g=>rnd(g.crisis),view:v=>el("p","",v+"."),text:v=>v+"."},
+{k:"truth",t:"숨겨진 진실",make:g=>rnd(g.truth),
+ view:v=>{const d=el("details");d.append(el("summary","","스포일러 주의. 눌러서 펼치기"),el("p","",v+"."));return d},text:v=>v+"."},
+{k:"places",t:"이야기가 시작될 곳",make:g=>pick(g.places,3),view:v=>ul(v),text:v=>v.map(x=>"- "+x).join("\n")},
+{k:"rumors",t:"떠도는 소문",make:()=>pick(U.rumor,3),view:v=>ul(v),text:v=>v.map(x=>"- "+x).join("\n")}
+];
+
 function roll(all){
-  const t=T[S.theme],c=S.char||{},L=all?{}:S.locks;
-  const next={...c};
-  for(const k of ["name","role","skill","weak","secret","goal","item","say"])if(!L[k]){let v;do v=rnd(t[k]);while(v===c[k]&&t[k].length>1);next[k]=v}
-  if(!L.traits)next.traits=[...TRAITS].sort(()=>Math.random()-.5).slice(0,3);
-  if(!L.stats)next.stats=STATS.map(()=>1+Math.floor(Math.random()*5));
-  if(all||!c.no)next.no=String(100+Math.floor(Math.random()*900));
-  S.char=next;if(all)S.locks={};
+  const g=G[S.genre],L=all?{}:S.locks,w=all?{}:{...S.world};
+  if(!L.name||!w.name)w.name=rnd(g.A)+g.join+rnd(g.B);
+  for(const c of CH)if(!L[c.k]||w[c.k]===undefined)w[c.k]=c.make(g);
+  if(all||!w.no)w.no=String(1+Math.floor(Math.random()*99)).padStart(2,"0");
+  S.world=w;if(all)S.locks={};
 }
 function lockBtn(key){
   const on=!!S.locks[key],b=el("button","lock",on?"고정됨":"고정");b.type="button";b.setAttribute("aria-pressed",on);
   b.onclick=()=>{S.locks[key]=!on;draw()};return b;
 }
 function draw(){
-  const t=T[S.theme],c=S.char;
-  document.documentElement.style.setProperty("--accent",t.color);
-  $("themes").replaceChildren(...Object.entries(T).map(([k,v])=>{const b=el("button","th",v.label);b.type="button";b.setAttribute("aria-pressed",k===S.theme);
-    b.onclick=()=>{if(k!==S.theme){S.theme=k;roll(true);draw()}};return b}));
-  $("fileno").textContent="인물 기록 "+c.no+"호";
-  $("name").replaceChildren(c.name+" ",lockBtn("name"));
-  $("role").replaceChildren(c.role+" ",lockBtn("role"));
-  $("stamp").textContent=t.label;
-  $("traits").replaceChildren(el("span","lab","성격"),...c.traits.map(x=>el("span","trait",x)),lockBtn("traits"));
-  $("grid").replaceChildren(...FIELDS.map(([k,lab,wide])=>{const f=el("div","f"+(wide?" wide":""));
-    f.append(el("div","lab",lab),lockBtn(k),el("div","val"+(k==="say"?" say":""),k==="say"?"“"+c[k]+"”":c[k]));return f}));
-  $("stats").replaceChildren(...STATS.map((n,i)=>{const d=el("div","st");d.append(el("span","lab",n+" "+c.stats[i]+"/5"));
-    const p=el("div","pips");for(let j=0;j<5;j++)p.append(el("i",j<c.stats[i]?"on":""));d.append(p);return d}));
-  for(const b of document.querySelectorAll("#name .lock,#role .lock,#traits .lock")){b.style.gridArea="auto";b.style.verticalAlign="middle";b.style.fontFamily="var(--body)";b.style.fontWeight="400"}
+  const g=G[S.genre],w=S.world;
+  try{localStorage.setItem("world-maker-v1",JSON.stringify(S))}catch(e){}
+  document.documentElement.style.setProperty("--accent",g.color);
+  $("genres").replaceChildren(...Object.entries(G).map(([k,v])=>{const b=el("button","g",v.label);b.type="button";b.setAttribute("aria-pressed",k===S.genre);
+    b.onclick=()=>{if(k!==S.genre){S.genre=k;roll(true);draw()}};return b}));
+  $("kicker").textContent="세계 설정집 제"+w.no+"권";
+  const nb=lockBtn("name");nb.style.verticalAlign="middle";nb.style.fontFamily="var(--body)";nb.style.fontWeight="400";
+  $("wname").replaceChildren(w.name+" ",nb);
+  $("stamp").textContent=g.label;
+  $("chapters").replaceChildren(...CH.map((c,i)=>{const s=el("div","ch");
+    const body=el("div","body");body.append(c.view(w[c.k]));
+    s.append(el("div","num",String(i+1).padStart(2,"0")),el("h2","",c.t),lockBtn(c.k),body);return s}));
   $("unlock").hidden=!Object.values(S.locks).some(Boolean);
 }
 function asText(){
-  const t=T[S.theme],c=S.char;
-  return ["["+t.label+"] "+c.name,"역할: "+c.role,"성격: "+c.traits.join(", "),...FIELDS.map(([k,l])=>l+": "+c[k]),"능력치: "+STATS.map((n,i)=>n+" "+c.stats[i]).join(" / ")].join("\n");
+  const g=G[S.genre],w=S.world;
+  return ["["+g.label+"] "+w.name,...CH.map((c,i)=>"\n"+(i+1)+". "+c.t+"\n"+c.text(w[c.k]))].join("\n");
 }
 $("roll").onclick=()=>{roll(false);draw();$("msg").textContent=""};
 $("unlock").onclick=()=>{S.locks={};draw()};
@@ -196,13 +234,12 @@ $("copy").onclick=async()=>{
   try{await navigator.clipboard.writeText(asText());$("msg").textContent="복사했어. 붙여 넣기만 하면 돼."}
   catch(e){$("msg").textContent="복사가 막혔어. 화면의 글을 직접 선택해 줘."}
 };
-function start(d){
-  S=d&&d.char&&T[d.theme]?{theme:d.theme,char:d.char,locks:d.locks||{}}:{theme:"fantasy",char:null,locks:{}};
-  if(!S.char)roll(true);
+(function start(){
+  let d=null;try{d=JSON.parse(localStorage.getItem("world-maker-v1"))}catch(e){}
+  S=d&&d.world&&G[d.genre]?{genre:d.genre,world:d.world,locks:d.locks||{}}:{genre:"fantasy",world:null,locks:{}};
+  if(!S.world)roll(true);
   draw();
-  window.claude?.hot?.snapshot(()=>S);
-}
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+})();
 </script>
 </body>
 </html>
