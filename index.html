@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주제별 캐릭터 메이커</title>
+<meta name="claude:search" content="주제를 고르면 캐릭터 설정을 무작위로 짜 주는 생성기. 판타지, 학원, 무협, 사이버펑크, 아포칼립스, 추리, 우주 SF 중에서 골라 이름, 역할, 성격, 특기, 약점, 비밀, 목표, 소지품, 말버릇, 능력치를 뽑는다. 마음에 드는 항목은 고정하고 나머지만 다시 뽑거나 설정을 복사할 수 있다. 인물 서류철처럼 생긴 캐릭터 시트, 랜덤 캐릭터 생성기.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;800&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* 인물 서류철: 종이 한 장에 도장 하나. 주제를 바꾸면 도장 색(--accent)만 바뀐다. 1단, 항목은 2열 격자 → 폰 1열 */
+:root{--bg:#ecebe6;--paper:#fbfaf6;--ink:#1d1f24;--mute:#6a6d76;--line:#cfcdc4;--accent:#7a4fd6;
+--display:"Hahmlet","Nanum Myeongjo",serif;--body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1f2126;--ink:#eceae4;--mute:#9c9fa8;--line:#3a3d45;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1f2126;--ink:#eceae4;--mute:#9c9fa8;--line:#3a3d45;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--body)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:30px 20px 60px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+h1{font:800 clamp(30px,6vw,46px)/1.15 var(--display);margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 20px;max-width:34em}
+.themes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.th{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:7px 14px}
+.th[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+</style>
+<h1>캐릭터 한 명 짜 드립니다</h1>
+<p class="lead">주제를 고르면 설정 한 벌이 나와. 마음에 드는 칸은 고정해 두고 나머지만 다시 뽑아.</p>
+<div class="themes" id="themes" role="group" aria-label="주제"></div>
+
+<style>
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:26px 26px 22px;position:relative}
+.top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:16px}
+.fileno{color:var(--mute);font-size:13px;letter-spacing:.14em}
+.name{font:800 clamp(28px,6vw,44px)/1.15 var(--display);margin:2px 0 4px;overflow-wrap:anywhere}
+.role{font-size:17px}
+.stamp{flex:none;border:3px solid var(--accent);color:var(--accent);border-radius:6px;padding:4px 12px;font:800 18px/1.3 var(--display);transform:rotate(6deg);margin-top:6px;white-space:nowrap}
+.traits{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
+.trait{border:1px solid var(--accent);border-radius:99px;padding:1px 12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+@media (max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.sheet{padding:20px 18px}}
+.f{padding:13px 0;border-bottom:1px dashed var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:start}
+.f.wide{grid-column:1/-1}
+.lab{color:var(--mute);font-size:13px;letter-spacing:.1em}
+.val{grid-column:1;font-size:16.5px;overflow-wrap:anywhere}
+.val.say{font-family:var(--display);font-weight:500}
+.lock{grid-row:1/3;grid-column:2;background:none;border:1px solid var(--line);border-radius:4px;font-size:12.5px;padding:2px 8px;color:var(--mute)}
+.lock[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+@media (max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.st .lab{display:block}
+.pips{display:flex;gap:4px;margin-top:4px}
+.pips i{width:100%;height:9px;border:1px solid var(--accent);border-radius:2px}
+.pips i.on{background:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.go{background:var(--accent);border:0;color:#fff;font-weight:700;border-radius:4px;padding:10px 20px}
+.sub{background:none;border:1px solid var(--ink);border-radius:4px;padding:9px 16px}
+.msg{color:var(--mute);font-size:14px}
+</style>
+<section class="sheet" aria-live="polite">
+  <div class="top">
+    <div><div class="fileno" id="fileno"></div><div class="name" id="name"></div><div class="role" id="role"></div></div>
+    <div class="stamp" id="stamp"></div>
+  </div>
+  <div class="traits" id="traits"></div>
+  <div class="grid" id="grid"></div>
+  <div class="stats" id="stats"></div>
+  <div class="actions">
+    <button class="go" id="roll" type="button">다시 뽑기</button>
+    <button class="sub" id="copy" type="button">설정 복사</button>
+    <button class="sub" id="unlock" type="button">고정 모두 풀기</button>
+    <span class="msg" id="msg"></span>
+  </div>
+</section>
+</div>
+
+<script>
+const TRAITS=["능청스러움","다혈질","겁이 많음","완벽주의","호기심 폭발","의리파","계산적","낙천적","냉소적","눈물이 많음","승부욕 강함","게으른 천재","오지랖","과묵함","허세","다정함","집요함","엉뚱함","원칙주의","즉흥적","잔걱정이 많음","뒤끝 없음"];
+const T={
+fantasy:{label:"판타지",color:"#7a4fd6",
+name:["엘리안","로웬","세라핀","카이든","미르엘","브람","이졸데","테오린"],
+role:["떠돌이 용병","견습 마법사","몰락 귀족의 막내","신전에서 도망친 사제","용을 키우는 목동","모험가 길드 접수원","왕실 지도 제작자","음유시인"],
+skill:["불 없이 물을 끓이는 생활 마법","한 번 본 길은 절대 잊지 않음","검 한 자루로 화살 쳐내기","동물과 짧게 대화하기","독초와 약초 구분","거짓말 냄새 맡기","어떤 자물쇠든 따기"],
+weak:["지독한 방향치","뱃멀미","금화만 보면 판단력이 사라짐","마법을 쓰면 하루 종일 졸림","높은 곳을 무서워함","부탁을 거절하지 못함","요리하면 뭐든 숯이 됨"],
+secret:["사실 왕가의 사생아","마왕군에서 탈영한 전적이 있음","봉인된 검의 목소리가 들림","수명을 담보로 계약한 상태","고향 마을이 지도에서 사라짐","자기 진짜 이름을 모름","용의 알을 몰래 품고 다님"],
+goal:["사라진 스승 찾기","빚 갚고 여관 차리기","세상 끝까지 지도 완성하기","저주 푸는 법 알아내기","전설의 대회 우승","가문의 이름 되찾기","조용히 살기(잘 안 됨)"],
+item:["금 간 나침반","스승의 낡은 망토","읽을 수 없는 문자의 편지","절대 녹슬지 않는 단검","가끔 떨리는 반지","말린 약초 주머니","반쪽짜리 지도"],
+say:["그건 계약서에 없었는데.","일단 밥부터 먹고 생각하자.","내가 길을 안다니까.","…검이 그러지 말래.","얼마 줄 건데?","별이 그렇게 말하고 있어."]},
+school:{label:"학원",color:"#2f8f6b",
+name:["한서윤","도하준","유채린","강이든","문세아","백시우","나은결","차로운"],
+role:["전학 온 지 일주일 된 학생","방송부 부장","만년 2등","매점 단골 1위","폐부 직전 동아리의 유일한 부원","학생회 서기","육상부 에이스","도서부 야간 당번"],
+skill:["발소리로 선생님 구분하기","벼락치기","5분 만에 교내 소문 파악","뭐든 3일 안에 평균 이상","종이비행기 접기 장인","이름과 생일을 한 번에 외움","급식 메뉴 맞히기"],
+weak:["아침에 못 일어남","발표만 하면 목소리가 뒤집힘","거절을 못 해서 일이 쌓임","수학 시간에만 졸림","길고양이를 보면 지각함","경쟁이 붙으면 눈이 뒤집힘","비밀을 3일 이상 못 지킴"],
+secret:["익명 교내 게시판 관리자","옥상 열쇠 복사본을 갖고 있음","사실 연재 중인 웹소설 작가","전 학교에서 전설로 불렸음","교장 선생님 조카","밤마다 음악실 피아노를 치는 범인","졸업한 선배와 아직 내기 중"],
+goal:["동아리 폐부 막기","축제 무대에 서기","딱 한 번만 1등 해 보기","개근상 받기","졸업 전에 학교 7대 불가사의 풀기","전국대회 진출","조용히 졸업하기"],
+item:["스티커 가득한 필통","한쪽만 들리는 이어폰","낡은 동아리 일지","행운의 샤프","매점 쿠폰 9장","이름 없는 쪽지","사물함 열쇠 두 개"],
+say:["아 맞다, 숙제.","이거 시험에 나와?","한 판만 더.","나만 믿어. (근거 없음)","…들었어? 방금 그 소리.","매점 갈 사람."]},
+wuxia:{label:"무협",color:"#b5402f",
+name:["진무결","서하령","당소소","백운학","연비","곽철","남궁서","모용설"],
+role:["몰락한 문파의 마지막 제자","점소이로 위장한 무인","표국의 말단 표사","떠돌이 의원","하오문 정보상","명문세가를 가출한 자제","은거 고수의 심부름꾼","낭인 검객"],
+skill:["젓가락으로 암기 받아내기","발자국 없이 눈 위 걷기","맥만 짚고 내공 수위 알아내기","한 번 본 초식 흉내 내기","술을 마실수록 검이 빨라짐","독이 잘 안 듣는 체질","장부 암산"],
+weak:["술 한 잔에 쓰러짐","은자 앞에 약함","사부 얘기가 나오면 이성을 잃음","경공은 되는데 착지가 안 됨","길을 물으면 꼭 반대로 감","무공 이름을 못 외움","정이 많아 칼을 못 거둠"],
+secret:["금지된 마공의 구결을 외우고 있음","사실 마교 교주의 혈육","무림맹이 찾는 비급을 베개로 씀","죽은 줄 알려진 고수의 제자","멸문의 진범을 알고 있음","내공의 절반이 봉인됨","들고 다니는 검이 천하 십대 명검"],
+goal:["사문의 복수","문파 재건","천하제일 객잔 차리기","비무대회 우승","사부의 유언 속 인물 찾기","강호 은퇴(매번 실패)","천하의 명주 다 마셔 보기"],
+item:["이 빠진 철검","사부의 호리병","반으로 쪼개진 옥패","누렇게 바랜 비급 한 장","낡은 죽립","은침 한 통","이름 모를 이의 서신"],
+say:["강호의 도리가 땅에 떨어졌군.","밥값은 하고 가시오.","이 초식, 이름이 뭐였더라.","사부님이 보셨으면 혼났다.","한 수 배우겠소.","…바람이 바뀌었다."]},
+cyber:{label:"사이버펑크",color:"#c4268f",
+name:["레이 K","노바","'글리치' 서진","아키라 문","제로","미카 7","한루나","덱스"],
+role:["프리랜서 해결사","불법 의체 정비공","기업에서 탈주한 연구원","배달 드론 조종사","뒷골목 정보 브로커","기억 편집 기사","네온 국숫집 야간 알바","민간 보안요원"],
+skill:["3초 도어락 해킹","군중 속에서 추적 따돌리기","고장 난 의체 응급 수리","거짓말을 잡아내는 의안","구형 단말 복원","어떤 차량이든 시동 걸기","표정 없이 흥정하기"],
+weak:["의체 할부 연체 중","4시간마다 충전해야 함","합성 커피 중독","비가 오면 센서 오작동","아날로그 자물쇠는 못 엶","광고 팝업을 못 꺼서 시야가 가려짐","옛 동료의 부탁을 못 끊음"],
+secret:["기억 2년 치가 누군가에게 팔림","머릿속에 기업 기밀 사본이 있음","사실 복제 3세대","죽은 동료의 AI를 몰래 구동 중","현상금 걸린 전설의 해커 본인","의체 안에 정체 모를 칩이 있음","기업 회장의 숨겨진 상속자"],
+goal:["할부 다 갚기","지워진 기억 되찾기","도시 밖의 진짜 바다 보기","기업 서버에 이름 한 줄 남기기","동료의 복수","깨끗한 신분 사기","가게 하나 차려 은퇴"],
+item:["금 간 홀로 단말","구형 유선 잭","지워지지 않는 영수증 한 장","가짜 신분 칩 3개","진짜 종이책","스티커 붙인 헬멧","누군가의 인식표"],
+say:["선불이야.","로그는 거짓말 안 해.","충전 좀 하고.","그건 옵션이고, 추가 요금.","이 도시는 잠을 안 자지. 나도 못 자고.","백업은 해 놨지?"]},
+apoc:{label:"아포칼립스",color:"#8a6a1f",
+name:["강태오","윤서하","민규","오다인","한 반장","조이","박노을","선우"],
+role:["전직 택배기사","편의점 야간 알바생","응급실 간호사","캠핑 유튜버","체육 교사","아파트 경비","수의사","라디오 DJ"],
+skill:["통조림으로 한 끼 만들기","소리 안 내고 걷기","지도 없이 지름길 찾기","응급 처치","고장 난 차 시동 걸기","물 정수하기","무전기 수리"],
+weak:["밤눈이 어두움","전력 질주는 30초가 한계","혼자서는 잠을 못 잠","유통기한에 집착함","길 잃은 동물을 못 지나침","큰 소리에 얼어붙음","지나치게 낙관적"],
+secret:["물린 자국처럼 보이는 흉터를 숨기고 있음","안전지대 좌표를 혼자 알고 있음","식량을 따로 숨겨 둠","사태 초기에 누군가를 두고 옴","사실 연구소 출신","무전으로 누군가와 몰래 연락 중","가족이 살아 있다는 쪽지를 받음"],
+goal:["가족 찾기","남쪽 섬 안전지대 도착","이번 겨울 나기","무전 속 목소리의 주인 만나기","옥상 텃밭 지키기","백신 소문 확인하기","일행 전원 생존"],
+item:["테이프 감은 야구방망이","배터리 반 남은 손전등","가족사진","낡은 무전기","마지막 초코바","호루라기","노트에 그린 지도"],
+say:["조용. …지금 들었어?","유통기한은 숫자일 뿐이야.","해 지기 전에 돌아온다.","배터리 아껴.","셋 세면 뛰어.","내일 생각은 내일 하자."]},
+mystery:{label:"추리",color:"#2f5fa8",
+name:["서문혁","유하경","남태윤","권소이","채 경감","마리 선생","은도현","표지안"],
+role:["사설탐정","은퇴한 강력계 형사","추리소설 작가","부검의","지방지 기자","호텔 야간 지배인","골동품 감정사","탐정 사무소 조수"],
+skill:["구두 굽으로 직업 맞히기","필체 감정","거짓말할 때의 버릇 포착","한 번 본 얼굴을 기억함","열차 시간표 암기","냄새로 담배 상표 구분","남의 말을 끝까지 듣기"],
+weak:["피를 보면 어지러움","사람 이름을 못 외움","단것이 없으면 추리 불가","지독한 길치","범인보다 먼저 떠벌림","잠긴 건 뭐든 열어 봐야 함","자기 일에는 둔함"],
+secret:["미제 사건의 유일한 목격자","예전에 엉뚱한 사람을 범인으로 지목함","의뢰인이 사실 가족","가짜 이름으로 살고 있음","범인에게서 매년 엽서를 받음","탐정 면허가 만료됨","이번 사건의 피해자를 알고 있었음"],
+goal:["10년 전 미제 사건 해결","사무소 월세 내기","라이벌보다 먼저 풀기","누명 벗기","은퇴 전 마지막 사건","실화 바탕 소설 완성","엽서 보낸 사람 찾기"],
+item:["손때 묻은 수첩","5분 느린 회중시계","돋보기","박하사탕 통","낡은 트렌치코트","번호 없는 열쇠","반쯤 탄 사진"],
+say:["한 가지만 더 묻죠.","우연이 세 번이면 계획입니다.","그 시간에 어디 계셨습니까?","사탕 있나?","범인은… 아니, 아직.","알리바이가 너무 완벽해."]},
+space:{label:"우주 SF",color:"#1f8fa3",
+name:["리오 반","세레스 윤","캡틴 하","유니-9","탈리아","오르한","미라 손","코스모 정"],
+role:["화물선 항해사","소행성 채굴 기사","외계 언어 통역사","정거장 수경농장 관리인","은하 순찰대 신입","밀수선 선장","고장 난 탐사 로봇의 보호자","식민지 1세대 교사"],
+skill:["눈대중으로 궤도 계산","무중력 용접","처음 듣는 언어로 10분 만에 인사","어떤 엔진이든 테이프로 연명시킴","산소 잔량을 몸으로 느낌","별자리로 위치 파악","협상용 포커페이스"],
+weak:["중력 멀미","우주식량 편식","좁은 곳을 무서워함(우주선에 삶)","지구 드라마 중독","버튼을 보면 눌러 봄","수면 캡슐에서 늦잠","계약서를 안 읽음"],
+secret:["사실 지구에 가 본 적이 없음","화물칸에 미등록 생명체가 있음","함대에서 탈영한 장교","정체불명 신호의 수신자","선박 AI에게 내기 빚이 있음","멸망한 행성의 마지막 기록을 갖고 있음","자신이 복제인지 원본인지 모름"],
+goal:["지구의 바다 직접 보기","배 할부 끝내기","신호의 발신지 찾기","미지 성역 지도 완성","고향 식민지 구하기","은하 일주 레이스 완주","로봇 고쳐 주기"],
+item:["지구산 화분 하나","테이프 범벅 공구","종이 별지도","고장 난 번역기","행운의 너트","남의 선장 모자","녹음된 자장가"],
+say:["산소는 충분해. 아마.","그 버튼 누르지 마.","계산상으로는 됩니다.","지구 시간으로 말해 줘.","연료는 반, 낙관은 가득.","수신 양호. 잡음도 양호."]}
+};
+const FIELDS=[["skill","특기"],["weak","약점"],["secret","비밀"],["goal","목표"],["item","소지품"],["say","말버릇","wide"]];
+const STATS=["체력","두뇌","매력","운"];
+const $=id=>document.getElementById(id);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+let S;
+
+function roll(all){
+  const t=T[S.theme],c=S.char||{},L=all?{}:S.locks;
+  const next={...c};
+  for(const k of ["name","role","skill","weak","secret","goal","item","say"])if(!L[k]){let v;do v=rnd(t[k]);while(v===c[k]&&t[k].length>1);next[k]=v}
+  if(!L.traits)next.traits=[...TRAITS].sort(()=>Math.random()-.5).slice(0,3);
+  if(!L.stats)next.stats=STATS.map(()=>1+Math.floor(Math.random()*5));
+  if(all||!c.no)next.no=String(100+Math.floor(Math.random()*900));
+  S.char=next;if(all)S.locks={};
+}
+function lockBtn(key){
+  const on=!!S.locks[key],b=el("button","lock",on?"고정됨":"고정");b.type="button";b.setAttribute("aria-pressed",on);
+  b.onclick=()=>{S.locks[key]=!on;draw()};return b;
+}
+function draw(){
+  const t=T[S.theme],c=S.char;
+  document.documentElement.style.setProperty("--accent",t.color);
+  $("themes").replaceChildren(...Object.entries(T).map(([k,v])=>{const b=el("button","th",v.label);b.type="button";b.setAttribute("aria-pressed",k===S.theme);
+    b.onclick=()=>{if(k!==S.theme){S.theme=k;roll(true);draw()}};return b}));
+  $("fileno").textContent="인물 기록 "+c.no+"호";
+  $("name").replaceChildren(c.name+" ",lockBtn("name"));
+  $("role").replaceChildren(c.role+" ",lockBtn("role"));
+  $("stamp").textContent=t.label;
+  $("traits").replaceChildren(el("span","lab","성격"),...c.traits.map(x=>el("span","trait",x)),lockBtn("traits"));
+  $("grid").replaceChildren(...FIELDS.map(([k,lab,wide])=>{const f=el("div","f"+(wide?" wide":""));
+    f.append(el("div","lab",lab),lockBtn(k),el("div","val"+(k==="say"?" say":""),k==="say"?"“"+c[k]+"”":c[k]));return f}));
+  $("stats").replaceChildren(...STATS.map((n,i)=>{const d=el("div","st");d.append(el("span","lab",n+" "+c.stats[i]+"/5"));
+    const p=el("div","pips");for(let j=0;j<5;j++)p.append(el("i",j<c.stats[i]?"on":""));d.append(p);return d}));
+  for(const b of document.querySelectorAll("#name .lock,#role .lock,#traits .lock")){b.style.gridArea="auto";b.style.verticalAlign="middle";b.style.fontFamily="var(--body)";b.style.fontWeight="400"}
+  $("unlock").hidden=!Object.values(S.locks).some(Boolean);
+}
+function asText(){
+  const t=T[S.theme],c=S.char;
+  return ["["+t.label+"] "+c.name,"역할: "+c.role,"성격: "+c.traits.join(", "),...FIELDS.map(([k,l])=>l+": "+c[k]),"능력치: "+STATS.map((n,i)=>n+" "+c.stats[i]).join(" / ")].join("\n");
+}
+$("roll").onclick=()=>{roll(false);draw();$("msg").textContent=""};
+$("unlock").onclick=()=>{S.locks={};draw()};
+$("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(asText());$("msg").textContent="복사했어. 붙여 넣기만 하면 돼."}
+  catch(e){$("msg").textContent="복사가 막혔어. 화면의 글을 직접 선택해 줘."}
+};
+function start(d){
+  S=d&&d.char&&T[d.theme]?{theme:d.theme,char:d.char,locks:d.locks||{}}:{theme:"fantasy",char:null,locks:{}};
+  if(!S.char)roll(true);
+  draw();
+  window.claude?.hot?.snapshot(()=>S);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
